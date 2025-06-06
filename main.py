@@ -3,21 +3,10 @@ Main entry point for the YouTube Video Question Answering System.
 This script loads environment variables, initializes the workflow,
 and executes the processing pipeline.
 """
-from dotenv import load_dotenv
 import os
 import re
+from utils import load_api_key
 from workflow.workflow import graph
-
-
-def load_api_key():
-    """Load Google API key from environment variables."""
-    load_dotenv()  # Load environment variables from .env
-    api_key = os.getenv("GOOGLE_API_KEY")
-    
-    if not api_key:
-        raise ValueError("GOOGLE_API_KEY is not set in the .env file.")
-    
-    return api_key
 
 
 def extract_video_id(url_or_id):

@@ -3,9 +3,12 @@ Question answering agent that uses Gemini AI to answer specific questions
 about YouTube video content based on the transcript.
 """
 from langchain_google_genai import ChatGoogleGenerativeAI
+from utils import load_api_key
+
+GOOGLE_API_KEY = load_api_key()
 
 # Initialize the LLM with appropriate parameters
-llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0.7)
+llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0.7, google_api_key=GOOGLE_API_KEY)
 
 
 def qa_agent(state):

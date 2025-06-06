@@ -22,6 +22,7 @@ YouTube-Video-QA/
 │   └── workflow.py             # LangGraph workflow definition
 ├── venv/                       # Virtual environment (not tracked in git)
 ├── main.py                     # Main application entry point
+├── utils.py                    # Utility functions shared across modules
 ├── requirements.txt            # Required Python packages
 ├── .env                        # Environment variables (not tracked in git)
 └── README.md                   # This file
@@ -100,3 +101,10 @@ The application uses LangGraph to define a workflow with the following steps:
 2. **Router**: Determine whether to summarize or answer a question
 3. **Summarize Transcript**: Generate a summary of the video content
 4. **Answer Question**: Generate an answer to a specific question about the video
+
+The system uses a modular design with the following components:
+
+- **main.py**: Entry point and interactive chat interface
+- **utils.py**: Shared utility functions like loading API keys
+- **workflow/workflow.py**: Defines the workflow graph using LangGraph
+- **agents/**: Contains specialized agents for each task
