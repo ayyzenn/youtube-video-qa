@@ -32,6 +32,9 @@ def load_transcript_node(state):
     Returns:
         dict: Updated state with transcript field populated
     """
+    # Reuse the transcript if it was already loaded
+    if state.get("transcript"):
+        return {"transcript": state["transcript"]}
     transcript = load_transcript(state["video_id"])
     return {"transcript": transcript}
 

@@ -28,9 +28,6 @@ venv/
 ENV/
 env/
 .venv/
-venv/
-ENV/
-env/
 
 # IDE files
 .idea/

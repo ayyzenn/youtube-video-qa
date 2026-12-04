@@ -1,110 +1,84 @@
 # YouTube Video Question Answering System
 
-A system that extracts YouTube video transcripts and uses Gemini AI to answer questions about the video content or generate summaries.
+Paste a YouTube link, then ask questions about the video or get a short summary. The app reads the video's transcript and uses Gemini to answer. The steps are run with LangGraph.
 
-## Features
+I wrote about how it works here: https://ayyzenn.github.io/posts/agent/
 
-- Extract transcripts from YouTube videos using just the video ID
-- Generate summaries of video content
-- Answer specific questions about the video content
-- Interactive chat interface
-- Built with LangGraph for workflow orchestration
+## What You Need
 
-## Project Structure
+- Python 3.11 or newer
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+- A YouTube video that has captions (videos without captions have no transcript to read)
 
-```
-YouTube-Video-QA/
-├── agents/                     # Agent components
-│   ├── answer_question.py      # Question answering agent
-│   ├── load_transcript.py      # Transcript loading agent
-│   └── summarize_transcript.py # Transcript summarization agent
-├── workflow/                   # Workflow definition
-│   └── workflow.py             # LangGraph workflow definition
-├── venv/                       # Virtual environment (not tracked in git)
-├── main.py                     # Main application entry point
-├── utils.py                    # Utility functions shared across modules
-├── requirements.txt            # Required Python packages
-├── .env                        # Environment variables (not tracked in git)
-└── README.md                   # This file
-```
+## Setup
 
-## Requirements
-
-- Python 3.8+
-- Google API Key for Gemini AI
-- Required Python packages (specified in `requirements.txt`):
-  - langgraph
-  - langchain
-  - langchain-google-genai
-  - google-generativeai
-  - youtube-transcript-api
-  - python-dotenv
-
-## Installation
-
-1. Clone the repository:
+1. Clone the repo:
    ```bash
    git clone https://github.com/ayyzenn/youtube-video-qa.git
    cd youtube-video-qa
    ```
 
-2. Set up a virtual environment:
+2. Create and turn on a virtual environment:
    ```bash
-   # Create a virtual environment
    python -m venv venv
-   
-   # On Linux
    source venv/bin/activate
    ```
 
-3. Install dependencies:
+3. Install the packages:
    ```bash
    pip install -r requirements.txt
    ```
 
-4. Create a `.env` file in the project root with your Google API Key:
-   ```
-   GOOGLE_API_KEY=your_google_api_key_here
+4. Create a `.env` file in the project folder with your API key:
+   ```bash
+   echo "GOOGLE_API_KEY=your_api_key_here" > .env
    ```
 
 ## Usage
 
-Run the main script:
+Start the app:
 
 ```bash
 python main.py
 ```
 
-This will start an interactive session where you can:
+Paste a YouTube URL or video ID. The app loads the transcript, then you can type:
 
-1. Enter a YouTube video URL or ID
-2. Ask questions about the video content
-3. Request a summary of the video
-4. Exit the application
+- any question, to get an answer from the video
+- `summary`, to get a summary of the video
+- `exit`, to quit
 
-When you're done, you can deactivate the virtual environment:
+When you are done, turn off the virtual environment:
+
 ```bash
 deactivate
 ```
 
-### Example Commands
+## Project Structure
 
-- To ask a question: Simply type your question and press Enter
-- To get a summary: Type `summary` and press Enter
-- To exit: Type `exit` and press Enter
+```
+youtube-video-qa/
+├── agents/
+│   ├── answer_question.py      # Answers questions with Gemini
+│   ├── load_transcript.py      # Gets the transcript from YouTube
+│   └── summarize_transcript.py # Summarizes the transcript with Gemini
+├── workflow/
+│   └── workflow.py             # LangGraph workflow
+├── main.py                     # Starts the chat
+├── utils.py                    # Loads the API key
+└── requirements.txt            # Python packages
+```
 
 ## How It Works
 
-The application uses LangGraph to define a workflow with the following steps:
+1. **Load Transcript**: get the transcript of the YouTube video
+2. **Router**: if you asked a question, answer it; otherwise make a summary
+3. **Summarize Transcript**: Gemini writes a summary of the video
+4. **Answer Question**: Gemini answers your question using the transcript
 
-1. **Load Transcript**: Extract the transcript from the YouTube video
-2. **Router**: Determine whether to summarize or answer a question
-3. **Summarize Transcript**: Generate a summary of the video content
-4. **Answer Question**: Generate an answer to a specific question about the video
+## Packages Used
 
-The system uses a modular design with the following components:
-
-- **main.py**: Entry point and interactive chat interface
-- **utils.py**: Shared utility functions like loading API keys
-- **workflow/workflow.py**: Defines the workflow graph using LangGraph
-- **agents/**: Contains specialized agents for each task
+- `langgraph` runs the workflow
+- `langchain-google-genai` connects to Gemini
+- `youtube-transcript-api` gets the video transcript
+- `python-dotenv` loads the API key from `.env`

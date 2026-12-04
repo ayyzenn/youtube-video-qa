@@ -3,10 +3,9 @@ Main entry point for the YouTube Video Question Answering System.
 This script loads environment variables, initializes the workflow,
 and executes the processing pipeline.
 """
-import os
 import re
 from utils import load_api_key
-from workflow.workflow import graph
+from agents.load_transcript import load_transcript, TranscriptError
 
 
 def extract_video_id(url_or_id):
@@ -29,6 +28,9 @@ def extract_video_id(url_or_id):
 
 def interactive_chat():
     """Interactive chat interface for the YouTube Video Question Answering System."""
+    # Imported here so a missing API key is reported before the models load
+    from workflow.workflow import graph
+
     print("🎬 YouTube Video Question Answering System 🎬")
     print("--------------------------------------------")
     
@@ -42,17 +44,23 @@ def interactive_chat():
         print(f"❌ Error: {e}")
         return
     
-    # Initialize state with video ID
+    # Load the transcript once, up front
+    print("⏳ Loading video transcript... (this may take a moment)")
+    try:
+        transcript = load_transcript(video_id)
+    except TranscriptError as e:
+        print(f"❌ Error: {e}")
+        return
+    print("✅ Transcript loaded")
+    
+    # Initialize state with video ID and transcript
     state = {
         "video_id": video_id,
-        "transcript": "",
+        "transcript": transcript,
         "question": "",
         "answer": "",
         "summary": ""
     }
-    
-    # First request to load the transcript
-    print("⏳ Loading video transcript... (this may take a moment)")
     
     # Chat loop
     while True:
@@ -63,15 +71,15 @@ def interactive_chat():
             break
         
         elif user_input.lower() == 'summary':
-            # Use the workflow for summary
-            summary_state = {
-                "video_id": video_id,
-                # No question means it will route to summarize
-            }
+            # No question means it will route to summarize
+            summary_state = {**state, "question": ""}
             
-            result = graph.invoke(summary_state)
-            print("\n📝 Summary of the video:")
-            print(result["summary"])
+            try:
+                result = graph.invoke(summary_state)
+                print("\n📝 Summary of the video:")
+                print(result["summary"])
+            except Exception as e:
+                print(f"❌ Error: {e}")
             
         else:
             # Set the question in the state
@@ -88,7 +96,15 @@ def interactive_chat():
 
 if __name__ == "__main__":
     # Load API key
-    api_key = load_api_key()
+    try:
+        load_api_key()
+    except ValueError as e:
+        print(f"❌ Error: {e}")
+        print("Create a .env file with GOOGLE_API_KEY=your_key and try again.")
+        raise SystemExit(1)
     
     # Start interactive chat
-    interactive_chat()
+    try:
+        interactive_chat()
+    except (KeyboardInterrupt, EOFError):
+        print("\n👋 Goodbye!")
